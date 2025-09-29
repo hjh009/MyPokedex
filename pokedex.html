@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Poke Party</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Arial", sans-serif;
+        padding: 0;
+        margin: 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      h1 {
+        text-align: center;
+        color: white;
+        font-size: 2.5em;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        margin-bottom: 30px;
+      }
+      .search-section {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        margin-bottom: 20px;
+      }
+      .search-section input {
+        padding: 12px 15px;
+        font-size: 1.1em;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        width: 300px;
+        margin-right: 10px;
+      }
+      .search-section button {
+        padding: 12px 25px;
+        font-size: 1.1em;
+        background: #ff6b6b;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s;
+      }
+      .search-section button:hover {
+        background: #ff5252;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      }
+      #pokeBox {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        margin-bottom: 20px;
+        min-height: 200px;
+      }
+      #pokeBox h3 {
+        color: #2c3e50;
+        font-size: 2em;
+        margin-bottom: 15px;
+        border-bottom: 3px solid #3498db;
+        padding-bottom: 10px;
+      }
+      #pokeBox img {
+        width: 200px;
+        height: 200px;
+        image-rendering: pixelated;
+        background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+      .party-section {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        margin-bottom: 20px;
+      }
+      .party-section h2 {
+        color: #2c3e50;
+        border-bottom: 3px solid #e74c3c;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+      }
+      #partyContainer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+      .party-member {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        border: 3px solid #ddd;
+        padding: 15px;
+        border-radius: 12px;
+        width: 180px;
+        text-align: center;
+        transition: all 0.3s;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+      .party-member:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        border-color: #3498db;
+      }
+      .party-member img {
+        width: 100px;
+        height: 100px;
+        image-rendering: pixelated;
+        transition: transform 0.3s;
+      }
+      .party-member img:hover {
+        transform: scale(1.1);
+      }
+      .party-member .types {
+        font-size: 0.85em;
+        margin: 10px 0;
+      }
+      .party-member button {
+        background: #e74c3c;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-top: 10px;
+        transition: all 0.3s;
+      }
+      .party-member button:hover {
+        background: #c0392b;
+        transform: scale(1.05);
+      }
+      .type-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        margin: 3px;
+        border-radius: 12px;
+        font-size: 0.85em;
+        color: white;
+        font-weight: bold;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      }
+      .type-normal {
+        background: linear-gradient(135deg, #a8a878, #8a8a5c);
+      }
+      .type-fire {
+        background: linear-gradient(135deg, #f08030, #dd6610);
+      }
+      .type-water {
+        background: linear-gradient(135deg, #6890f0, #4870d0);
+      }
+      .type-electric {
+        background: linear-gradient(135deg, #f8d030, #d8b010);
+        color: #333;
+      }
+      .type-grass {
+        background: linear-gradient(135deg, #78c850, #58a830);
+      }
+      .type-ice {
+        background: linear-gradient(135deg, #98d8d8, #78b8b8);
+      }
+      .type-fighting {
+        background: linear-gradient(135deg, #c03028, #a01018);
+      }
+      .type-poison {
+        background: linear-gradient(135deg, #a040a0, #802080);
+      }
+      .type-ground {
+        background: linear-gradient(135deg, #e0c068, #c0a048);
+      }
+      .type-flying {
+        background: linear-gradient(135deg, #a890f0, #8870d0);
+      }
+      .type-psychic {
+        background: linear-gradient(135deg, #f85888, #d83868);
+      }
+      .type-bug {
+        background: linear-gradient(135deg, #a8b820, #889800);
+      }
+      .type-rock {
+        background: linear-gradient(135deg, #b8a038, #988018);
+      }
+      .type-ghost {
+        background: linear-gradient(135deg, #705898, #503878);
+      }
+      .type-dragon {
+        background: linear-gradient(135deg, #7038f8, #5018d8);
+      }
+      .type-dark {
+        background: linear-gradient(135deg, #705848, #503828);
+      }
+      .type-steel {
+        background: linear-gradient(135deg, #b8b8d0, #9898b0);
+      }
+      .type-fairy {
+        background: linear-gradient(135deg, #ee99ac, #ce798c);
+      }
+      #typeAnalysis {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+      #typeAnalysis h3 {
+        color: #2c3e50;
+        border-bottom: 3px solid #9b59b6;
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+      }
+      .type-section {
+        margin: 15px 0;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+      }
+      .type-section h4 {
+        margin: 5px 0 10px 0;
+        color: #555;
+      }
+      .type-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .stat-item {
+        margin: 8px 0;
+        text-align: left;
+        font-size: 0.9em;
+        padding: 5px 0;
+      }
+      .stat-name {
+        display: inline-block;
+        width: 90px;
+        font-weight: bold;
+        color: #2c3e50;
+      }
+      .stat-bar-container {
+        display: inline-block;
+        width: 140px;
+        height: 16px;
+        background: #e0e0e0;
+        border-radius: 8px;
+        overflow: hidden;
+        vertical-align: middle;
+        border: 2px solid #ccc;
+      }
+      .stat-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #4caf50, #8bc34a);
+        transition: width 0.5s ease;
+        box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.3);
+      }
+      .stat-bar.high {
+        background: linear-gradient(90deg, #f44336, #ef5350);
+      }
+      .stat-value {
+        display: inline-block;
+        width: 35px;
+        text-align: right;
+        font-size: 0.95em;
+        margin-left: 8px;
+        font-weight: bold;
+      }
+      .stat-value.high {
+        color: #f44336;
+      }
+      #moveSelect {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 1em;
+        background: #f8f9fa;
+      }
+      #moveSelect option {
+        padding: 5px;
+      }
+      .move-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 10px;
+        margin: 15px 0;
+      }
+      .move-item {
+        background: #f8f9fa;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        padding: 10px 15px;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .move-item:hover {
+        background: #e9ecef;
+        border-color: #3498db;
+      }
+      .move-item.selected {
+        background: #3498db;
+        color: white;
+        border-color: #2980b9;
+        font-weight: bold;
+      }
+      .move-item input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+      }
+      .move-counter {
+        background: #e74c3c;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 8px;
+        font-weight: bold;
+        display: inline-block;
+        margin-bottom: 10px;
+      }
+      .move-counter.valid {
+        background: #27ae60;
+      }
+      #addPartyBtn {
+        margin-top: 15px;
+        padding: 12px 30px;
+        font-size: 1.1em;
+        background: #27ae60;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s;
+      }
+      #addPartyBtn:hover {
+        background: #229954;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🔴 포켓몬 도감 🔵</h1>
+
+      <section class="search-section">
+        포켓몬 이름:
+        <input id="pokeInput" type="text" placeholder="예: 피카츄, pikachu" />
+        <button id="pokeBtn">검색</button>
+      </section>
+
+      <section id="pokeBox"></section>
+
+      <div class="party-section">
+        <h2>내 파티 (최대 6마리)</h2>
+        <div id="partyContainer"></div>
+        <div id="typeAnalysis"></div>
+      </div>
+    </div>
+
+    <script>
+      const pokeBox = document.querySelector("#pokeBox");
+      const partyContainer = document.querySelector("#partyContainer");
+      const typeAnalysis = document.querySelector("#typeAnalysis");
+
+      // 모든 포켓몬 타입
+      const ALL_TYPES = [
+        "normal",
+        "fire",
+        "water",
+        "electric",
+        "grass",
+        "ice",
+        "fighting",
+        "poison",
+        "ground",
+        "flying",
+        "psychic",
+        "bug",
+        "rock",
+        "ghost",
+        "dragon",
+        "dark",
+        "steel",
+        "fairy",
+      ];
+
+      const TYPE_NAMES_KO = {
+        normal: "노말",
+        fire: "불꽃",
+        water: "물",
+        electric: "전기",
+        grass: "풀",
+        ice: "얼음",
+        fighting: "격투",
+        poison: "독",
+        ground: "땅",
+        flying: "비행",
+        psychic: "에스퍼",
+        bug: "벌레",
+        rock: "바위",
+        ghost: "고스트",
+        dragon: "드래곤",
+        dark: "악",
+        steel: "강철",
+        fairy: "페어리",
+      };
+
+      const STAT_NAMES_KO = {
+        hp: "체력",
+        attack: "공격",
+        defense: "방어",
+        "special-attack": "특수공격",
+        "special-defense": "특수방어",
+        speed: "스피드",
+      };
+
+      // 안전하게 파티 배열 초기화
+      let party = [];
+      try {
+        const saved = localStorage.getItem("party");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            party = parsed;
+          } else {
+            localStorage.removeItem("party");
+          }
+        }
+      } catch (e) {
+        console.error("파티 데이터 로드 실패:", e);
+        localStorage.removeItem("party");
+        party = [];
+      }
+
+      let nameMap = {};
+
+      async function loadNameMap() {
+        const res = await fetch(
+          "https://pokeapi.co/api/v2/pokemon-species?limit=10000"
+        );
+        const data = await res.json();
+        for (let s of data.results) {
+          const detail = await fetch(s.url).then((r) => r.json());
+          const ko = detail.names.find((n) => n.language.name === "ko");
+          if (ko) nameMap[ko.name] = detail.name;
+        }
+      }
+
+      async function getKoNameFromSpecies(url) {
+        const res = await fetch(url);
+        const data = await res.json();
+        return (
+          data.names.find((n) => n.language.name === "ko")?.name || data.name
+        );
+      }
+
+      async function getMoveNames(moves) {
+        const moveNames = [];
+        for (let m of moves) {
+          const res = await fetch(m.move.url);
+          const data = await res.json();
+          const koName =
+            data.names.find((n) => n.language.name === "ko")?.name ||
+            m.move.name;
+          moveNames.push({ name: koName, eng: m.move.name });
+        }
+        return moveNames;
+      }
+
+      async function getPokemon(query) {
+        let engName = query.toLowerCase();
+        if (nameMap[query]) engName = nameMap[query];
+
+        const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${engName}`);
+        if (!res.ok) {
+          alert("포켓몬을 찾을 수 없습니다!");
+          return;
+        }
+        const data = await res.json();
+
+        const speciesRes = await fetch(data.species.url);
+        const speciesData = await speciesRes.json();
+        const koName =
+          speciesData.names.find((n) => n.language.name === "ko")?.name ||
+          data.name;
+
+        const evoRes = await fetch(speciesData.evolution_chain.url);
+        const evoData = await evoRes.json();
+        const evoList = [];
+        let evoNode = evoData.chain;
+        while (evoNode) {
+          const nameKo = await getKoNameFromSpecies(evoNode.species.url);
+          evoList.push(nameKo);
+          evoNode = evoNode.evolves_to[0];
+        }
+
+        const movesGen9 = data.moves.filter((m) =>
+          m.version_group_details.some(
+            (v) =>
+              v.version_group.name === "scarlet-violet" &&
+              v.move_learn_method.name === "level-up"
+          )
+        );
+        const movesKo = await getMoveNames(movesGen9);
+
+        const poke = {
+          id: data.id,
+          engName: data.name,
+          koName,
+          sprite: data.sprites.front_default,
+          sound: data.cries.latest,
+          types: data.types.map((t) => t.type.name),
+          stats: data.stats.map((s) => ({
+            name: s.stat.name,
+            base: s.base_stat,
+          })),
+          moves: movesKo,
+          evolutions: evoList,
+        };
+
+        renderPoke(poke);
+      }
+
+      let currentPokemon = null;
+
+      function renderPoke(poke) {
+        currentPokemon = poke;
+
+        const statsHTML = poke.stats
+          .map((s) => {
+            const percentage = Math.min((s.base / 255) * 100, 100);
+            const isHigh = s.base > 100;
+            const statNameKo = STAT_NAMES_KO[s.name] || s.name;
+            return `
+          <div class="stat-item">
+            <span class="stat-name">${statNameKo}</span>
+            <div class="stat-bar-container">
+              <div class="stat-bar ${
+                isHigh ? "high" : ""
+              }" style="width: ${percentage}%"></div>
+            </div>
+            <span class="stat-value ${isHigh ? "high" : ""}">${s.base}</span>
+          </div>
+        `;
+          })
+          .join("");
+
+        const movesHTML = poke.moves
+          .map(
+            (m, idx) => `
+        <div class="move-item" onclick="toggleMove(${idx})">
+          <input type="checkbox" id="move-${idx}" onchange="updateMoveCounter()">
+          <label for="move-${idx}" style="cursor: pointer; flex: 1;">${m.name}</label>
+        </div>
+      `
+          )
+          .join("");
+
+        pokeBox.innerHTML = `
+        <h3>${poke.koName} (${poke.engName})</h3>
+        <img src="${poke.sprite}"/>
+        <audio src="${poke.sound}" controls></audio>
+        <p>타입: ${poke.types
+          .map(
+            (t) =>
+              `<span class="type-badge type-${t}">${
+                TYPE_NAMES_KO[t] || t
+              }</span>`
+          )
+          .join("")}</p>
+        <h4>능력치</h4>
+        <div style="margin: 10px 0;">
+          ${statsHTML}
+        </div>
+        <p>진화 단계: ${poke.evolutions.join(" → ")}</p>
+        <h4>주요 기술 선택</h4>
+        <div class="move-counter" id="moveCounter">선택됨: 0/4</div>
+        <div class="move-grid">
+          ${movesHTML}
+        </div>
+        <button id="addPartyBtn" onclick="addCurrentToParty()">파티에 추가</button>
+      `;
+      }
+
+      function toggleMove(idx) {
+        const checkbox = document.getElementById(`move-${idx}`);
+        const moveItem = checkbox.parentElement;
+
+        const selectedCount = document.querySelectorAll(
+          '.move-item input[type="checkbox"]:checked'
+        ).length;
+
+        if (!checkbox.checked && selectedCount >= 4) {
+          alert("기술은 최대 4개까지만 선택할 수 있습니다!");
+          return;
+        }
+
+        checkbox.checked = !checkbox.checked;
+
+        if (checkbox.checked) {
+          moveItem.classList.add("selected");
+        } else {
+          moveItem.classList.remove("selected");
+        }
+
+        updateMoveCounter();
+      }
+
+      function updateMoveCounter() {
+        const selectedCount = document.querySelectorAll(
+          '.move-item input[type="checkbox"]:checked'
+        ).length;
+        const counter = document.getElementById("moveCounter");
+        if (counter) {
+          counter.textContent = `선택됨: ${selectedCount}/4`;
+          if (selectedCount >= 1 && selectedCount <= 4) {
+            counter.classList.add("valid");
+          } else {
+            counter.classList.remove("valid");
+          }
+        }
+      }
+
+      function addCurrentToParty() {
+        if (!currentPokemon) {
+          alert("포켓몬을 먼저 검색해주세요.");
+          return;
+        }
+
+        const selectedCheckboxes = document.querySelectorAll(
+          '.move-item input[type="checkbox"]:checked'
+        );
+        const selected = Array.from(selectedCheckboxes).map((cb) => {
+          const label = cb.nextElementSibling;
+          return label.textContent;
+        });
+
+        if (party.length >= 6) {
+          alert("⚠️ 파티는 최대 6마리까지만 가능합니다!");
+          return;
+        }
+
+        if (selected.length > 4) {
+          alert("기술은 4개까지만 선택해야 합니다.");
+          return;
+        }
+
+        party.push({ ...currentPokemon, selectedMoves: selected });
+        saveParty();
+        renderParty();
+      }
+
+      function analyzePartyTypes() {
+        if (!Array.isArray(party) || party.length === 0) {
+          typeAnalysis.innerHTML = "";
+          return;
+        }
+
+        // 파티에 있는 타입 수집
+        const partyTypes = new Set();
+        party.forEach((p) => {
+          if (p.types) {
+            p.types.forEach((t) => partyTypes.add(t));
+          }
+        });
+
+        // 없는 타입 찾기
+        const missingTypes = ALL_TYPES.filter((t) => !partyTypes.has(t));
+
+        typeAnalysis.innerHTML = `
+        <h3>타입 분석</h3>
+        <div class="type-section">
+          <h4>보유 타입 (${partyTypes.size}/${ALL_TYPES.length})</h4>
+          <div class="type-list">
+            ${Array.from(partyTypes)
+              .map(
+                (t) =>
+                  `<span class="type-badge type-${t}">${
+                    TYPE_NAMES_KO[t] || t
+                  }</span>`
+              )
+              .join("")}
+          </div>
+        </div>
+        <div class="type-section">
+          <h4>부족한 타입 (${missingTypes.length}/${ALL_TYPES.length})</h4>
+          <div class="type-list">
+            ${missingTypes
+              .map(
+                (t) =>
+                  `<span class="type-badge type-${t}">${
+                    TYPE_NAMES_KO[t] || t
+                  }</span>`
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+      }
+
+      function renderParty() {
+        if (!Array.isArray(party)) party = [];
+
+        partyContainer.innerHTML = party
+          .map(
+            (p, idx) => `
+        <div class="party-member">
+          <img src="${
+            p.sprite
+          }" onclick="showPartyPokemon(${idx})" style="cursor: pointer;"/>
+          <p><strong onclick="showPartyPokemon(${idx})" style="cursor: pointer;">${
+              p.koName
+            }</strong></p>
+          <p class="types">${
+            p.types
+              ? p.types
+                  .map(
+                    (t) =>
+                      `<span class="type-badge type-${t}">${
+                        TYPE_NAMES_KO[t] || t
+                      }</span>`
+                  )
+                  .join("")
+              : ""
+          }</p>
+          <p style="font-size:0.85em;">기술: ${p.selectedMoves.join(", ")}</p>
+          <button onclick="removeFromParty(${idx})">제거</button>
+        </div>
+      `
+          )
+          .join("");
+
+        analyzePartyTypes();
+      }
+
+      function showPartyPokemon(idx) {
+        if (!party[idx]) return;
+        const poke = party[idx];
+
+        // 파티 포켓몬 데이터를 currentPokemon에 설정
+        currentPokemon = poke;
+
+        const statsHTML = poke.stats
+          .map((s) => {
+            const percentage = Math.min((s.base / 255) * 100, 100);
+            const isHigh = s.base > 100;
+            const statNameKo = STAT_NAMES_KO[s.name] || s.name;
+            return `
+          <div class="stat-item">
+            <span class="stat-name">${statNameKo}</span>
+            <div class="stat-bar-container">
+              <div class="stat-bar ${
+                isHigh ? "high" : ""
+              }" style="width: ${percentage}%"></div>
+            </div>
+            <span class="stat-value ${isHigh ? "high" : ""}">${s.base}</span>
+          </div>
+        `;
+          })
+          .join("");
+
+        pokeBox.innerHTML = `
+        <h3>${poke.koName} (${poke.engName})</h3>
+        <img src="${poke.sprite}"/>
+        <audio src="${poke.sound}" controls></audio>
+        <p>타입: ${poke.types
+          .map(
+            (t) =>
+              `<span class="type-badge type-${t}">${
+                TYPE_NAMES_KO[t] || t
+              }</span>`
+          )
+          .join("")}</p>
+        <h4>능력치</h4>
+        <div style="margin: 10px 0;">
+          ${statsHTML}
+        </div>
+        <p>진화 단계: ${poke.evolutions.join(" → ")}</p>
+        <h4>현재 파티 기술</h4>
+        <ul>
+          ${poke.selectedMoves.map((m) => `<li>${m}</li>`).join("")}
+        </ul>
+        <p style="color: #666; font-size: 0.9em;">※ 이미 파티에 있는 포켓몬입니다</p>
+      `;
+
+        // 스크롤을 검색 결과로 이동
+        pokeBox.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function removeFromParty(idx) {
+        party.splice(idx, 1);
+        saveParty();
+        renderParty();
+      }
+
+      function saveParty() {
+        localStorage.setItem("party", JSON.stringify(party));
+      }
+
+      document.querySelector("#pokeBtn").addEventListener("click", () => {
+        const query = document.querySelector("#pokeInput").value.trim();
+        if (query) getPokemon(query);
+      });
+
+      document.querySelector("#pokeInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") document.querySelector("#pokeBtn").click();
+      });
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        await loadNameMap();
+        renderParty();
+      });
+
+      window.removeFromParty = removeFromParty;
+      window.addCurrentToParty = addCurrentToParty;
+      window.showPartyPokemon = showPartyPokemon;
+      window.toggleMove = toggleMove;
+      window.updateMoveCounter = updateMoveCounter;
+    </script>
+  </body>
+</html>
